@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Dashboard privado de consulta con indicadores agregados de ventas y operación.">
+  <title>Agenda | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <?!= include_('Styles'); ?>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">A</div><div><strong>AGENDA</strong><small>PAINEL DE GESTÃO</small></div></div>
+      <nav class="nav">
+        <a class="nav-link active" href="#overview"><span>▦</span> Resumen general</a>
+        <a class="nav-link" href="#situations">◉ Situación de consultoras</a><a class="nav-link" href="#alerts">⚠ Alertas</a><a class="nav-link" href="#weekly"><span>▥</span> Ventas por semana</a>
+        <a class="nav-link" href="#cities"><span>⌖</span> Ventas por ciudad</a>
+        <a class="nav-link" href="#nationality"><span>◉</span> Nacionalidades</a>
+        <a class="nav-link" href="#profit"><span>↗</span> Comisiones y lucro</a>
+        <a class="nav-link" href="#debts"><span>◷</span> Pagos y deudas</a>
+        <a class="nav-link" href="#visits"><span>▣</span> Visitas y sacolas</a>
+        <a class="nav-link" href="#history"><span>⌁</span> Evolución mensual</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="live-dot"></span> Google Sheets privado · v1.1.0</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+        <div><div class="eyebrow">PANEL DE CONTROL</div><h1>Resumen general</h1></div>
+        <div class="top-actions">
+          <span class="updated" id="updatedAt">Esperando datos…</span>
+          <button class="refresh-btn" id="refreshBtn"><span>↻</span><span class="refresh-label">Actualizar</span></button>
+        </div>
+      </header>
+
+      <div class="notice" id="setupNotice">
+        <strong>Conexión pendiente.</strong> Esperando respuesta de Google Sheets.
+      </div>
+
+      <section id="overview" class="section">
+        <div class="section-heading"><div><div class="eyebrow">VISTA GENERAL</div><h2>Indicadores principales</h2></div><span class="period-pill">Todas las semanas</span></div>
+        <div class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-label">Registros de consultoras</div><div class="kpi-value" id="kpiConsultants">—</div><div class="kpi-foot">En las seis semanas</div><div class="kpi-icon blue">◉</div></article>
+          <article class="kpi-card"><div class="kpi-label">Ventas registradas</div><div class="kpi-value" id="kpiSales">—</div><div class="kpi-foot">Suma de la columna Vendas</div><div class="kpi-icon green">R$</div></article>
+          <article class="kpi-card"><div class="kpi-label">Valor a pagar</div><div class="kpi-value" id="kpiPayable">—</div><div class="kpi-foot">Suma de A Pagar</div><div class="kpi-icon purple">↗</div></article>
+          <article class="kpi-card"><div class="kpi-label">Lucro previsto</div><div class="kpi-value" id="kpiProfit">—</div><div class="kpi-foot">Valor de la pestaña DASHBOARD</div><div class="kpi-icon amber">%</div></article>
+        </div>
+        <div class="content-grid two">
+          <article class="panel"><div class="panel-head"><div><h3>Ventas por semana</h3><p>Facturación registrada en cada pestaña</p></div></div><div class="chart-wrap"><canvas id="overviewWeekly"></canvas></div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Consultoras por nacionalidad</h3><p>Distribución de los registros</p></div></div><div class="chart-wrap doughnut-wrap"><canvas id="overviewNationality"></canvas></div><div class="legend-list" id="nationalityLegend"></div></article>
+        </div>
+      </section>
+
+      <section id="situations" class="section"><h2>Situación de consultoras</h2><p>Seleccione una situación para filtrar el listado.</p><div id="situationCards" class="kpi-grid"></div><div class="panel"><div class="filters"><input id="searchName" placeholder="Buscar nombre" aria-label="Nombre"><select id="filterCity" aria-label="Ciudad"></select><select id="filterWeek" aria-label="Semana"></select><select id="filterStatus" aria-label="Situación"></select></div><p id="resultCount"></p><div class="table-wrap"><table><thead><tr><th>Ciudad</th><th>Nombre</th><th>Nacionalidad</th><th>Ventas</th><th>A pagar</th><th>Semana</th><th>Situación</th></tr></thead><tbody id="consultantRows"></tbody></table></div></div></section>
+<section id="alerts" class="section"><h2>Alertas e inconsistencias</h2><p>Corrija los registros en Google Sheets. Las comisiones y lucro previsto siguen siendo valores originales de la planilla, incluso si hay duplicados.</p><div id="alertRows" class="panel"></div></section>
+<section id="weekly" class="section">
+        <div class="section-heading"><div><div class="eyebrow">RENDIMIENTO</div><h2>Ventas por semana</h2></div></div>
+        <article class="panel"><div class="panel-head"><div><h3>Comparativo semanal</h3><p>Ventas y valor a pagar, por pestaña</p></div></div><div class="chart-wrap tall"><canvas id="weeklyCompare"></canvas></div></article>
+      </section>
+
+      <section id="cities" class="section">
+        <div class="section-heading"><div><div class="eyebrow">DISTRIBUCIÓN GEOGRÁFICA</div><h2>Ventas por ciudad</h2></div></div>
+        <article class="panel"><div class="panel-head"><div><h3>Ciudades con mayor facturación</h3><p>Agregado de todas las semanas</p></div></div><div class="chart-wrap tall"><canvas id="cityChart"></canvas></div><div class="table-wrap"><table><thead><tr><th>Ciudad</th><th>Registros</th><th>Ventas</th><th>A pagar</th></tr></thead><tbody id="cityTable"></tbody></table></div></article>
+      </section>
+
+      <section id="nationality" class="section">
+        <div class="section-heading"><div><div class="eyebrow">PERFIL DE CONSULTORAS</div><h2>Consultoras por nacionalidad</h2></div></div>
+        <div class="content-grid two">
+          <article class="panel"><div class="panel-head"><div><h3>Distribución</h3><p>Según la columna Nacionalidad</p></div></div><div class="chart-wrap doughnut-wrap"><canvas id="nationalityChart"></canvas></div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Detalle</h3><p>Cantidad de registros por nacionalidad</p></div></div><div class="table-wrap"><table><thead><tr><th>Nacionalidad</th><th>Registros</th><th>Participación</th></tr></thead><tbody id="nationalityTable"></tbody></table></div></article>
+        </div>
+      </section>
+
+      <section id="profit" class="section">
+        <div class="section-heading"><div><div class="eyebrow">RESULTADO FINANCIERO</div><h2>Comisiones y lucro previsto</h2></div></div>
+        <div class="kpi-grid three">
+          <article class="kpi-card"><div class="kpi-label">Valor a pagar</div><div class="kpi-value" id="profitPayable">—</div><div class="kpi-foot">Base informada en la planilla</div></article>
+          <article class="kpi-card"><div class="kpi-label">Comisión registrada</div><div class="kpi-value" id="profitCommission">—</div><div class="kpi-foot">Valor “Comisão” de las pestañas semanales</div></article>
+          <article class="kpi-card"><div class="kpi-label">Lucro previsto</div><div class="kpi-value" id="profitForecast">—</div><div class="kpi-foot">Valor de la pestaña DASHBOARD</div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Comisión prevista por semana</h3><p>Estimación calculada con la tasa de cada pestaña</p></div></div><div class="chart-wrap tall"><canvas id="commissionChart"></canvas></div></article>
+        <p class="fine-print">La comisión se toma del valor “Comisão” de cada pestaña semanal. El lucro previsto se toma de la columna “Lucro Previsto” de la pestaña DASHBOARD. Son indicadores de la planilla y no necesariamente lucro neto después de gastos.</p>
+      </section>
+
+      <section id="debts" class="section">
+        <div class="section-heading"><div><div class="eyebrow">CONTROL FINANCIERO</div><h2>Pagos pendientes y deudas</h2></div></div>
+        <div class="kpi-grid three">
+          <article class="kpi-card"><div class="kpi-label">Registros con pago pendiente</div><div class="kpi-value" id="pendingCount">—</div><div class="kpi-foot">Estados identificados en la planilla</div></article>
+          <article class="kpi-card"><div class="kpi-label">Deuda registrada</div><div class="kpi-value" id="debtTotal">—</div><div class="kpi-foot">Solo valores numéricos en columnas “Debe”</div></article>
+          <article class="kpi-card"><div class="kpi-label">Enviar a SPC</div><div class="kpi-value" id="spcCount">—</div><div class="kpi-foot">Registros con ese estado</div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Estados de pago</h3><p>Conteo de estados detectados</p></div></div><div class="chart-wrap tall"><canvas id="paymentsChart"></canvas></div></article>
+        <p class="fine-print">La planilla utiliza columnas y estados diferentes entre semanas. Los importes de deuda se suman únicamente cuando existe una columna identificada como “Debe”; los estados sin importe no se convierten en deuda estimada.</p>
+      </section>
+
+      <section id="visits" class="section">
+        <div class="section-heading"><div><div class="eyebrow">OPERACIÓN</div><h2>Seguimiento de visitas y sacolas</h2></div></div>
+        <div class="kpi-grid three">
+          <article class="kpi-card"><div class="kpi-label">Aguardando visita</div><div class="kpi-value" id="visitCount">—</div><div class="kpi-foot">Estado identificado</div></article>
+          <article class="kpi-card"><div class="kpi-label">Sacolas registradas</div><div class="kpi-value" id="bagCount">—</div><div class="kpi-foot">Con estado informado</div></article>
+          <article class="kpi-card"><div class="kpi-label">Sacolas entregadas</div><div class="kpi-value" id="bagDelivered">—</div><div class="kpi-foot">Estado “Sacola Entregue”</div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Estados de visitas y sacolas</h3><p>Resumen agregado, sin nombres ni datos de contacto</p></div></div><div class="chart-wrap tall"><canvas id="visitsChart"></canvas></div></article>
+        <p class="fine-print">La pestaña SEM03-JOACABA tiene un campo “Status”; otras pestañas usan “Contato feito” y “Sacola”. El resumen reúne los campos reconocibles, sin mostrar observaciones personales.</p>
+      </section>
+
+      <section id="history" class="section">
+        <div class="section-heading"><div><div class="eyebrow">TENDENCIA</div><h2>Historial y evolución mensual</h2></div></div>
+        <article class="panel"><div class="panel-head"><div><h3>Evolución mensual</h3><p>Según la fecha de acierto disponible en cada registro</p></div></div><div class="chart-wrap tall"><canvas id="monthlyChart"></canvas></div></article>
+        <p class="fine-print">Los registros sin fecha válida no entran en la agrupación mensual. Las fechas sin año se interpretan con el año actual del servidor.</p>
+      </section>
+
+      <footer class="footer">Dashboard de consulta · Datos agregados de Google Sheets · <span id="footerUpdated">—</span></footer>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="scrim"></div>
+  <?!= include_('Components'); ?>
+  <?!= include_('Scripts'); ?>
+</body>
+</html>

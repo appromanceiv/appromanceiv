@@ -1,62 +1,21 @@
-# Dashboard Agenda
+# Agenda v1.1.0
 
-Dashboard responsive (celular, tablet y escritorio) conectado a Google Sheets mediante una API de Google Apps Script.
+## GitHub (privado)
+1. Abra el repositorio privado agenda-dashboard. En Settings > Pages, desactive Pages si estaba habilitado.
+2. Cree una carpeta v1.1.0 en el repositorio y suba los seis archivos de este ZIP (sin el Excel). Puede usar Add file > Upload files dentro de esa carpeta. Confirme el commit. Conserve la version anterior como respaldo.
+3. GitHub no hospeda la interfaz de esta version; no hay sincronizacion automatica con Apps Script.
 
-## Seguridad y privacidad
+## Google Apps Script
+1. Abra el proyecto existente desde Google Sheets > Extensiones > Apps Script. Guarde una copia del Codigo.gs anterior.
+2. Sustituya todo el contenido de Codigo.gs por el archivo Codigo.gs del ZIP. Cambie PEGAR_ID_DE_LA_PLANILLA por el ID de su Google Sheets (entre /d/ y /edit en la URL).
+3. Sustituya el contenido completo de cada archivo HTML existente: Index, Styles, Scripts y Components por su correspondiente archivo del ZIP. No duplique los archivos ni cambie sus nombres.
+4. Guarde. En Implementar > Administrar implementaciones, seleccione la implementacion existente, pulse editar y elija Nueva version. Ejecutar como Yo; acceso Solo yo. Nunca seleccione Cualquier persona. Implemente y autorice si se solicita.
+5. Abra la URL /exec con la cuenta propietaria. Compruebe los indicadores, filtros y alertas. Si falla, revise Ejecuciones en Apps Script. Puede volver a la version anterior desde Administrar implementaciones.
 
-- GitHub Pages es un sitio público: cualquier persona con la URL puede abrirlo.
-- El frontend no recibe nombres, CPF, teléfonos ni observaciones.
-- Apps Script lee la planilla como propietario y devuelve solamente totales agregados.
-- No publiques la hoja original con acceso general si contiene datos personales. Mantén la hoja restringida.
-- La URL del endpoint será visible en el código del navegador; no la uses para enviar datos sensibles ni acciones de escritura.
-
-## 1. Crear la API de Google Apps Script
-
-1. Abre https://script.google.com/ con la cuenta que tiene acceso a la planilla.
-2. Crea un proyecto nuevo.
-3. Abre `apps-script.gs` de este paquete, copia todo su contenido y pégalo en `Código.gs`.
-4. Guarda el proyecto.
-5. Selecciona **Implementar > Nueva implementación**.
-6. Tipo: **Aplicación web**.
-7. Ejecutar como: **Yo**.
-8. Quién tiene acceso: **Cualquier persona**.
-9. Implementa y autoriza los permisos solicitados.
-10. Copia la URL que termina en `/exec`.
-
-La aplicación devuelve estadísticas agregadas, no filas personales.
-
-## 2. Conectar el dashboard
-
-1. Abre `js/config.js`.
-2. Reemplaza `PEGAR_AQUI_URL_WEB_APP` por la URL `/exec`.
-3. Guarda el archivo.
-
-## 3. Publicar en GitHub Pages
-
-1. Crea un repositorio nuevo en GitHub, por ejemplo `agenda-dashboard`.
-2. Sube todos los archivos y carpetas de este proyecto, conservando su estructura.
-3. En el repositorio entra en **Settings > Pages**.
-4. En **Build and deployment**, elige **Deploy from a branch**.
-5. Selecciona la rama `main` y la carpeta `/ (root)`.
-6. Guarda. GitHub mostrará la URL pública del sitio.
-
-## 4. Actualización automática
-
-El dashboard consulta la API al abrirse y luego cada 5 minutos. También tiene un botón de actualización manual.
-
-## Alcance y notas de los datos
-
-- Las pestañas semanales no tienen exactamente la misma estructura. El script busca encabezados conocidos y combina los campos disponibles.
-- El total de consultoras representa registros con nombre en las seis pestañas; no deduplica nombres repetidos entre semanas.
-- La comisión se lee del valor contiguo a la etiqueta `Comisão` en cada pestaña semanal. El lucro previsto se lee de la columna `Lucro Previsto` de la pestaña `DASHBOARD`. No se recalculan ni se sustituyen esos valores; no equivalen necesariamente al lucro neto después de gastos.
-- Las deudas se suman únicamente en columnas tituladas `Debe`; los estados de pago se cuentan aparte.
-- La evolución mensual usa `Data Acerto`. Fechas sin año reciben el año actual.
-- Revisa los datos de la API después de la primera implementación para validar si los nombres de ciudades y estados están escritos de forma uniforme.
-
-## Archivos
-
-- `index.html`: estructura de la aplicación.
-- `css/style.css`: diseño oscuro responsive.
-- `js/config.js`: URL del endpoint.
-- `js/app.js`: carga de datos y gráficos.
-- `apps-script.gs`: API agregada y segura para la planilla.
+## Comportamiento
+- Actualizacion al abrir, manual y cada cinco minutos. No escribe en la planilla.
+- Identificacion por nombre normalizado y CPF unico asociado en CONTATO. Homonimos o variantes de nombre pueden requerir revision manual. No se envia CPF ni telefono al navegador.
+- Duplicados: primera fila segun orden de semanas, una persona; si ventas, pagos o deuda difieren, esos importes se excluyen. Si los estados difieren, la categoria es En revision. Las alertas indican filas y semanas. Comision y lucro previsto conservan valores de la planilla, no se ajustan por duplicados.
+- Acertado se unifica con Acertados; estados desconocidos se conservan. Sin estado: Sem Status. Joaçaba usa Status.
+- Chart.js se carga de CDN y requiere Internet. No se usa almacenamiento local para los datos.
+- Pruebas: sintaxis JavaScript y agregacion con copia Excel; no se ha ejecutado en la cuenta Google ni comprobado visualmente en dispositivos. Las fechas reales de Apps Script pueden diferir de las fechas serializadas de la prueba.

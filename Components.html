@@ -1,0 +1,12 @@
+<script>
+let detailData=[];
+function renderDetails(data){
+ detailData=data.consultants||[];
+ const options=(id,values,label)=>{const el=$(id),old=el.value;el.replaceChildren(new Option(label,''),...Array.from(new Set(values)).sort().map(v=>new Option(v,v)));if([...el.options].some(o=>o.value===old))el.value=old;};
+ options('filterCity',detailData.map(x=>x.city),'Todas las ciudades');options('filterWeek',detailData.map(x=>x.week),'Todas las semanas');options('filterStatus',(data.situations||[]).map(x=>x.label),'Todas las situaciones');
+ $('situationCards').replaceChildren(...(data.situations||[]).map(x=>{const b=document.createElement('button');b.className='kpi-card situation-card';b.dataset.status=x.label;b.innerHTML='<div class="kpi-label">'+escapeHtml(x.label)+'</div><div class="kpi-value">'+int(x.count)+'</div><div>Ventas: '+brl(x.sales)+'</div><div>A pagar: '+brl(x.payable)+'</div>'+(x.excluded?'<small>Excluidos: '+x.excluded+'</small>':'');b.onclick=()=>{$('filterStatus').value=$('filterStatus').value===x.label?'':x.label;filterDetails();};return b;}));
+ $('alertRows').innerHTML=(data.alerts||[]).map(x=>'<div class="alert-item"><strong>'+escapeHtml(x.name)+'</strong><p>'+escapeHtml(x.weeks.join(' | '))+'</p>'+escapeHtml(x.reason)+'</div>').join('')||'Sin inconsistencias detectadas.';filterDetails();
+}
+function filterDetails(){const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=norm($('searchName').value);const rows=detailData.filter(x=>norm(x.name).includes(q)&&(!$('filterCity').value||x.city===$('filterCity').value)&&(!$('filterWeek').value||x.week===$('filterWeek').value)&&(!$('filterStatus').value||x.status===$('filterStatus').value));$('resultCount').textContent=rows.length+' consultoras';$('consultantRows').innerHTML=rows.map(x=>'<tr>'+[x.city,x.name+(x.duplicate?' ⚠':''),x.nationality,x.sales===null?'En revisión':brl(x.sales),x.payable===null?'En revisión':brl(x.payable),x.week,x.status].map(v=>'<td>'+escapeHtml(v)+'</td>').join('')+'</tr>').join('');document.querySelectorAll('.situation-card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===$('filterStatus').value)));}
+['searchName','filterCity','filterWeek','filterStatus'].forEach(id=>document.getElementById(id).addEventListener('input',filterDetails));
+</script>
