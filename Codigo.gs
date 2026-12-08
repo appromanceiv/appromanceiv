@@ -14,7 +14,7 @@ const WEEK_SHEETS = [
 ];
 
 function doGet() {
-  return HtmlService.createTemplateFromFile('Index').evaluate().setTitle('Romance Agenda v1.3.2').addMetaTag('viewport','width=device-width, initial-scale=1');
+  return HtmlService.createTemplateFromFile('Index').evaluate().setTitle('Romance Agenda v1.3.3').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 function include_(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
 function getDashboardData() {
