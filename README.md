@@ -1,21 +1,8 @@
-# Agenda v1.1.0
+# Romance Agenda v1.2.0
 
-## GitHub (privado)
-1. Abra el repositorio privado agenda-dashboard. En Settings > Pages, desactive Pages si estaba habilitado.
-2. Cree una carpeta v1.1.0 en el repositorio y suba los seis archivos de este ZIP (sin el Excel). Puede usar Add file > Upload files dentro de esa carpeta. Confirme el commit. Conserve la version anterior como respaldo.
-3. GitHub no hospeda la interfaz de esta version; no hay sincronizacion automatica con Apps Script.
-
-## Google Apps Script
-1. Abra el proyecto existente desde Google Sheets > Extensiones > Apps Script. Guarde una copia del Codigo.gs anterior.
-2. Sustituya todo el contenido de Codigo.gs por el archivo Codigo.gs del ZIP. Cambie PEGAR_ID_DE_LA_PLANILLA por el ID de su Google Sheets (entre /d/ y /edit en la URL).
-3. Sustituya el contenido completo de cada archivo HTML existente: Index, Styles, Scripts y Components por su correspondiente archivo del ZIP. No duplique los archivos ni cambie sus nombres.
-4. Guarde. En Implementar > Administrar implementaciones, seleccione la implementacion existente, pulse editar y elija Nueva version. Ejecutar como Yo; acceso Solo yo. Nunca seleccione Cualquier persona. Implemente y autorice si se solicita.
-5. Abra la URL /exec con la cuenta propietaria. Compruebe los indicadores, filtros y alertas. Si falla, revise Ejecuciones en Apps Script. Puede volver a la version anterior desde Administrar implementaciones.
-
-## Comportamiento
-- Actualizacion al abrir, manual y cada cinco minutos. No escribe en la planilla.
-- Identificacion por nombre normalizado y CPF unico asociado en CONTATO. Homonimos o variantes de nombre pueden requerir revision manual. No se envia CPF ni telefono al navegador.
-- Duplicados: primera fila segun orden de semanas, una persona; si ventas, pagos o deuda difieren, esos importes se excluyen. Si los estados difieren, la categoria es En revision. Las alertas indican filas y semanas. Comision y lucro previsto conservan valores de la planilla, no se ajustan por duplicados.
-- Acertado se unifica con Acertados; estados desconocidos se conservan. Sin estado: Sem Status. Joaçaba usa Status.
-- Chart.js se carga de CDN y requiere Internet. No se usa almacenamiento local para los datos.
-- Pruebas: sintaxis JavaScript y agregacion con copia Excel; no se ha ejecutado en la cuenta Google ni comprobado visualmente en dispositivos. Las fechas reales de Apps Script pueden diferir de las fechas serializadas de la prueba.
+1. Crear una rama v1.2.0 desde v1.1.0 en GitHub privado. Subir los archivos de este ZIP, sin Excel ni datos personales.
+2. En Apps Script reemplazar Codigo.gs (en el editor puede llamarse Código.gs), Index, Styles, Scripts y Components. Crear dos archivos HTML adicionales: Weekly y WeeklyScripts. Copiar el contenido correspondiente. Guardar.
+3. Implantar > Gerenciar implantações > editar > Nova versão. Ejecutar como Eu, acceso Somente eu. Conservar la URL /exec. Autorizar si se solicita.
+4. Abrir /exec y comprobar semana vigente, selector, importes, agenda y alertas. La primera visita guardada crea AGENDAMENTOS. No borrar la pestaña.
+5. Rotación: martes 14:00 Brasilia, referencia 08/12/2026 Xanxere. Comisión 18% de A Pagar para Acertados y Acertado sin Baja. Pendientes = A Pagar menos recibido según esa definición; Pago OK no se incluye como recibido. Prioridades >500 entre estados no incluidos en recibido.
+6. Las secciones generales anteriores siguen disponibles. El resumen nuevo es semanal. No hay historial persistente de ciclos, edición de visitas ni enlace WhatsApp en esta entrega. No se ha probado en Apps Script real. Para revertir, seleccionar la versión anterior en Gerenciar implantações.

@@ -3,7 +3,7 @@
  * No devuelve nombres, CPF, teléfonos, observaciones ni datos personales.
  * La hoja original puede permanecer restringida al propietario.
  */
-const SPREADSHEET_ID = "PEGAR_ID_DE_LA_PLANILLA";
+const SPREADSHEET_ID = "1ubFt_9srDtlM1-Hi0Tm5qFRjg-EIkVKZjmbfoz0Xs78";
 const WEEK_SHEETS = [
   "SEM01-XANXERE",
   "SEM02-CHAPECO",
@@ -14,13 +14,16 @@ const WEEK_SHEETS = [
 ];
 
 function doGet() {
-  return HtmlService.createTemplateFromFile('Index').evaluate().setTitle('Agenda v1.1.0').addMetaTag('viewport','width=device-width, initial-scale=1');
+  return HtmlService.createTemplateFromFile('Index').evaluate().setTitle('Romance Agenda v1.2.0').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 function include_(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
 function getDashboardData() {
   const owner=Session.getEffectiveUser().getEmail();
   if (!owner || Session.getActiveUser().getEmail() !== owner) throw new Error('Acceso restringido al propietario.');
-  return buildDashboardData_();
+  const data=buildDashboardData_();
+  data.activeWeek=activeWeek_(Date.now());
+  data.weekSheets=WEEK_SHEETS;
+  return data;
 }
 function buildDashboardData_() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -209,3 +212,16 @@ function collectConsultants_(ss) {
   records.forEach(x=>{if(!map.has(x.status))map.set(x.status,{label:x.status,count:0,sales:0,payable:0,excluded:0});const m=map.get(x.status);m.count++;m.sales+=x.sales||0;m.payable+=x.payable||0;if(x.conflict)m.excluded++;});
   return {records,alerts,decisions,situations:Array.from(map.values())};
 }
+
+// Rotation anchored to Tuesday 08 December 2026, 14:00 Brasilia.
+function activeWeek_(ms){
+ const anchor=Date.parse('2026-12-08T14:00:00-03:00');
+ const offset=Math.floor((ms-anchor)/604800000);
+ return WEEK_SHEETS[((offset%6)+6)%6];
+}
+function requireOwner_(){const owner=Session.getEffectiveUser().getEmail();if(!owner||Session.getActiveUser().getEmail()!==owner)throw new Error('Acceso restringido.');}
+const APPOINTMENT_HEADERS=['ID','Consultora','Ciudad','Direccion','Fecha','Horario','Motivo','Observaciones','Estado'];
+function appointmentSheet_(){const ss=SpreadsheetApp.openById(SPREADSHEET_ID);let sh=ss.getSheetByName('AGENDAMENTOS');if(!sh){sh=ss.insertSheet('AGENDAMENTOS');sh.appendRow(APPOINTMENT_HEADERS);}return sh;}
+function listAppointments(){requireOwner_();const sh=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('AGENDAMENTOS');if(!sh)return [];return sh.getDataRange().getDisplayValues().slice(1).filter(r=>r[0]);}
+function saveAppointment(a){requireOwner_();const lock=LockService.getScriptLock();lock.waitLock(10000);try{const sh=appointmentSheet_();const clean=v=>{const s=String(v||'').trim().slice(0,500);return /^[=+\-@]/.test(s)?"'"+s:s;};if(!a.name||!/^\d{4}-\d{2}-\d{2}$/.test(a.date)||!a.time)throw new Error('Complete nombre, fecha y horario.');sh.appendRow([Utilities.getUuid(),clean(a.name),clean(a.city),clean(a.address),"'"+a.date,clean(a.time),clean(a.reason),clean(a.notes),'Pendiente']);return listAppointments();}finally{lock.releaseLock();}}
+function completeAppointment(id){requireOwner_();const lock=LockService.getScriptLock();lock.waitLock(10000);try{const sh=appointmentSheet_();const rows=sh.getDataRange().getDisplayValues();const i=rows.findIndex(r=>r[0]===id);if(i<1)throw new Error('Visita no encontrada');sh.getRange(i+1,9).setValue('Completada');return listAppointments();}finally{lock.releaseLock();}}

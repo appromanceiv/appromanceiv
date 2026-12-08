@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const brl = (n) => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2}).format(Number(n)||0);
 const int = (n) => new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0}).format(Number(n)||0);
-const palette = ["#3985ff","#25c69a","#a78bfa","#f4b860","#f07178","#54c6eb","#d68cff","#a6b5c8"];
+const palette = ["#ff007f","#25c69a","#a78bfa","#f4b860","#f07178","#54c6eb","#d68cff","#a6b5c8"];
 const charts = {};
 const chartDefaults = {
   responsive:true, maintainAspectRatio:false,
@@ -54,7 +54,7 @@ function render(data) {
   const visitData=[...(data.visitStatuses||[]),...bags];
   makeChart("visitsChart","bar",{labels:visitData.map(x=>x.label),datasets:[{label:"Registros",data:visitData.map(x=>x.count),backgroundColor:palette,borderRadius:6}]},{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#929baa",precision:0}},y:{ticks:{color:"#c5ccd7"},grid:{display:false}}}});
   const months=data.months||[];
-  makeChart("monthlyChart","line",{labels:months.map(x=>x.label),datasets:[{label:"Ventas",data:months.map(x=>x.sales),borderColor:palette[0],backgroundColor:"#3985ff22",fill:true,tension:.35,pointRadius:3,money:true},{label:"A pagar",data:months.map(x=>x.payable),borderColor:palette[1],backgroundColor:"transparent",tension:.35,pointRadius:3,money:true}]},{scales:{y:{ticks:{color:"#929baa",callback:v=>"R$ "+v.toLocaleString("pt-BR")}}}});
+  makeChart("monthlyChart","line",{labels:months.map(x=>x.label),datasets:[{label:"Ventas",data:months.map(x=>x.sales),borderColor:palette[0],backgroundColor:"#ff007f22",fill:true,tension:.35,pointRadius:3,money:true},{label:"A pagar",data:months.map(x=>x.payable),borderColor:palette[1],backgroundColor:"transparent",tension:.35,pointRadius:3,money:true}]},{scales:{y:{ticks:{color:"#929baa",callback:v=>"R$ "+v.toLocaleString("pt-BR")}}}});
   const when=new Date(data.generatedAt||Date.now()).toLocaleString("pt-BR");
   $("updatedAt").textContent="Actualizado: "+when;
   $("footerUpdated").textContent=when;
@@ -65,13 +65,12 @@ function loadData(){
  if(loading)return;loading=true;const btn=$('refreshBtn');btn.disabled=true;
  const done=()=>{loading=false;btn.disabled=false;};
  const fail=err=>{$('setupNotice').style.display='block';$('setupNotice').textContent='Error: '+err.message;$('updatedAt').textContent='Datos no actualizados';done();};
- google.script.run.withSuccessHandler(data=>{try{render(data);renderDetails(data);}catch(e){fail(e);}finally{done();}}).withFailureHandler(fail).getDashboardData();
+ google.script.run.withSuccessHandler(data=>{try{render(data);renderDetails(data);renderWeekly(data);}catch(e){fail(e);}finally{done();}}).withFailureHandler(fail).getDashboardData();
 }
 $("refreshBtn").addEventListener("click",loadData);
 $("menuBtn").addEventListener("click",()=>{$("sidebar").classList.add("open");$("scrim").classList.add("show");});
 $("scrim").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("scrim").classList.remove("show");});
 document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".nav-link").forEach(n=>n.classList.remove("active"));a.classList.add("active");$("sidebar").classList.remove("open");$("scrim").classList.remove("show");}));
-loadData();
-setInterval(loadData,5*60*1000);
+
 
 </script>
