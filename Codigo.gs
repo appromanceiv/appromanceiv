@@ -14,7 +14,7 @@ const WEEK_SHEETS = [
 ];
 
 function doGet() {
-  return HtmlService.createTemplateFromFile('Index').evaluate().setTitle('Romance Agenda v1.2.0').addMetaTag('viewport','width=device-width, initial-scale=1');
+  return HtmlService.createTemplateFromFile('Index').evaluate().setTitle('Romance Agenda v1.3.0').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 function include_(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
 function getDashboardData() {
@@ -200,7 +200,7 @@ function collectConsultants_(ss) {
     if([ni,si,pi,ti].some(i=>i<0)) throw new Error('Encabezados requeridos ausentes: '+week);
     let city=''; rows.slice(1).forEach((row,i)=>{const name=String(row[ni]||'').trim();if(!name)return;city=String(row[ci]||'').trim()||city;
       const n=norm(name), cpfs=cpfByName.get(n), key=cpfs&&cpfs.size===1?'cpf:'+Array.from(cpfs)[0]:'name:'+n;
-      const rec={name,city:city||'No informado',nationality:String(row[ai]||'No informado'),sales:toNumber_(row[si]),payable:toNumber_(row[pi]),status:status(row[ti]),week,row:i+2,debt:toNumber_(row[di])};
+      const rec={...opsRead_(row,h),name,city:city||'No informado',nationality:String(row[ai]||'No informado'),sales:toNumber_(row[si]),payable:toNumber_(row[pi]),status:status(row[ti]),week,row:i+2,debt:toNumber_(row[di])};
       if(!groups.has(key))groups.set(key,[]);groups.get(key).push(rec);
     });});
   groups.forEach(g=>{const first=g[0], conflict=g.some(x=>x.sales!==first.sales||x.payable!==first.payable||x.debt!==first.debt), duplicate=g.length>1;
